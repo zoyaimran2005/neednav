@@ -1,26 +1,252 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 1. THE DESIGN'S COLOURS, FONTS AND CORNERS
+   Change a value here and it changes everywhere. */
+@theme {
+  --color-page: #f3f6f1;            /* page background */
+  --color-card: #ffffff;
+  --color-card-hover: #f7f9f5;
+  --color-ink: #1f2421;             /* main text */
+  --color-muted: #49544e;           /* softer text */
+  --color-line: #dce3dd;            /* borders */
+  --color-panel: #edf2ec;
+
+  --color-primary: #115540;         /* green */
+  --color-primary-hover: #186b51;
+  --color-primary-soft: #e6ede8;
+  --color-secondary: #f3b73f;       /* amber */
+  --color-secondary-soft: #f9e9c2;
+  --color-secondary-ink: #4a3406;
+  --color-tertiary: #d96b4f;        /* coral */
+
+  --color-success-soft: #e0f0e8;
+  --color-success-ink: #115540;
+  --color-error: #ba1a1a;
+  --color-error-soft: #ffdad6;
+  --color-error-ink: #93000a;
+
+  --font-heading: var(--font-lora), serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-code: var(--font-jetbrains), monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* 2. BASICS */
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font: 400 14px/20px var(--font-body);
   }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* 3. PAGE FRAME (used by every page) */
+  .page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  /* The two soft circles behind the content */
+  .page::before,
+  .page::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .page::before { top: -96px; right: -96px; width: 420px; height: 420px; background: rgb(249 233 194 / 50%); }
+  .page::after { bottom: -128px; left: -96px; width: 380px; height: 380px; background: rgb(230 237 232 / 70%); }
+
+  .top-bar { border-bottom: 1px solid var(--color-line); background: rgb(255 255 255 / 90%); }
+  .top-bar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1152px;
+    height: 80px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .top-bar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .logo { display: flex; align-items: center; gap: 8px; color: var(--color-primary); font: 700 20px/28px var(--font-heading); letter-spacing: -0.15px; }
+  .logo svg { width: 32px; height: 32px; flex-shrink: 0; }
+
+  /* 4. TEXT */
+  .hero-title { color: var(--color-primary); font: 700 48px/56px var(--font-heading); letter-spacing: -0.75px; text-wrap: balance; }
+  .welcome-title { font: 700 32px/40px var(--font-heading); letter-spacing: -0.5px; }
+  .page-title { font: 700 24px/32px var(--font-heading); letter-spacing: -0.25px; }
+  .card-title { font: 700 20px/28px var(--font-heading); letter-spacing: -0.15px; }
+  .large-text { color: var(--color-muted); font-size: 16px; line-height: 24px; text-wrap: pretty; }
+  .muted { color: var(--color-muted); }
+  .text-link { color: var(--color-primary); font-weight: 500; text-underline-offset: 4px; }
+  .text-link:hover { text-decoration: underline; }
+
+  /* 5. BUTTONS (also used on links that look like buttons) */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 500;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    transition: background-color 120ms ease-out, opacity 120ms ease-out;
+  }
+  .button-green { background: var(--color-primary); color: white; }
+  .button-green:hover { background: var(--color-primary-hover); }
+  .button-outline { background: var(--color-card); border-color: var(--color-primary); color: var(--color-primary); }
+  .button-outline:hover { background: var(--color-card-hover); }
+  .button-amber { background: var(--color-secondary); color: var(--color-ink); }
+  .button-amber:hover { opacity: 0.9; }
+  .button-google { background: var(--color-card); border-color: var(--color-line); color: var(--color-ink); }
+  .button-google:hover { background: var(--color-card-hover); }
+  .button-large { padding: 12px 32px; }
+  .button-wide { width: 100%; padding: 12px 24px; }
+  .button-loading { opacity: 0.6; }
+
+  /* 6. CARDS AND SMALL LABELS */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  }
+  .card-green { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font: 500 12px/16px var(--font-body);
+    letter-spacing: 0.2px;
+  }
+  .badge-amber { background: var(--color-secondary); color: var(--color-ink); }
+  .badge-soft-amber { background: var(--color-secondary-soft); color: var(--color-secondary-ink); }
+  .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); }
+
+  /* 7. FORMS */
+  .form { display: flex; flex-direction: column; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-heading { display: flex; justify-content: space-between; align-items: center; }
+  .field label { font-weight: 500; letter-spacing: 0.1px; }
+  .field-heading .text-link { font-size: 12px; }
+  .field-box { position: relative; display: flex; align-items: center; }
+  .field input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-card);
+    transition: border-color 120ms ease-out;
+  }
+  .field input::placeholder { color: var(--color-muted); }
+  .field input:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 2px rgb(17 85 64 / 20%); }
+  .field input[aria-invalid="true"] { border-color: var(--color-error); }
+  .field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 2px rgb(186 26 26 / 20%); }
+  .field input.has-left-icon { padding-left: 40px; }
+  .field input.has-right-button { padding-right: 40px; }
+  .field-icon { position: absolute; left: 12px; color: var(--color-muted); pointer-events: none; }
+  .field-error { color: var(--color-error); font-size: 12px; line-height: 16px; font-weight: 500; }
+  .show-password { position: absolute; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--color-muted); }
+  .show-password:hover { background: var(--color-card-hover); color: var(--color-ink); }
+
+  .or-divider { display: flex; align-items: center; gap: 16px; color: var(--color-muted); font-size: 12px; }
+  .or-divider::before,
+  .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--color-line); }
+
+  /* Coloured message boxes */
+  .message { display: flex; width: 100%; align-items: flex-start; gap: 8px; padding: 12px 16px; border-radius: 8px; text-align: left; }
+  .message .icon { margin-top: 2px; }
+  .message-error { background: var(--color-error-soft); color: var(--color-error-ink); }
+  .message-success { background: var(--color-success-soft); color: var(--color-success-ink); }
+  .message-info { background: var(--color-secondary-soft); color: var(--color-secondary-ink); }
+
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* 8. SIGN IN, SIGN UP, VERIFY AND PASSWORD PAGES */
+  .auth-page { align-items: center; justify-content: center; gap: 24px; padding: 48px 24px; }
+  .auth-card { width: 100%; max-width: 440px; padding: 32px; }
+  .auth-card-centered { align-items: center; text-align: center; }
+  .card-heading { display: flex; flex-direction: column; gap: 4px; }
+  .centered { text-align: center; }
+
+  .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 440px; padding: 4px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-panel); color: var(--color-muted); font-size: 12px; line-height: 16px; font-weight: 500; text-align: center; }
+  .steps li { padding: 8px 12px; border-radius: 6px; }
+  .steps li[aria-current="step"] { background: var(--color-card); color: var(--color-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 5%); }
+
+  .round-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-secondary-soft); color: var(--color-secondary-ink); }
+  .round-icon .icon { width: 24px; height: 24px; }
+  .round-icon-green { background: var(--color-success-soft); color: var(--color-success-ink); }
+  .email-chip { max-width: 100%; margin: 4px auto 0; padding: 6px 12px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-card-hover); font: 500 13px/18px var(--font-code); overflow-wrap: anywhere; }
+  .stacked-actions { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+
+  /* 9. LANDING PAGE */
+  .landing { display: grid; flex: 1; align-items: center; gap: 32px; width: 100%; max-width: 1152px; margin: 0 auto; padding: 48px 32px; }
+  .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  .roles { display: grid; gap: 16px; }
+  .role-card { justify-content: space-between; }
+  .role-card p { margin-top: 4px; }
+
+  /* 10. DASHBOARD */
+  .dashboard { display: flex; flex: 1; flex-direction: column; gap: 32px; width: 100%; max-width: 1152px; margin: 0 auto; padding: 48px 32px; }
+  .account { display: flex; align-items: center; gap: 16px; }
+  .account .button { padding: 8px 16px; }
+  .account-person { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); font-size: 12px; font-weight: 500; }
+  .welcome-card { justify-content: space-between; padding: 32px; border-top: 4px solid var(--color-secondary); }
+  .welcome-text { display: flex; flex-direction: column; gap: 8px; max-width: 672px; }
+  .cases { display: grid; gap: 24px; scroll-margin-top: 24px; }
+  .case-card { justify-content: space-between; gap: 16px; border-top: 4px solid var(--case-color); }
+  .case-details { display: flex; flex-direction: column; gap: 8px; }
+  .case-badges { display: flex; gap: 4px; }
+  .case-badges .badge { padding: 2px 10px; }
+  .progress { width: 100%; height: 8px; border-radius: 999px; background: var(--color-primary-soft); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--case-color); }
+
+  /* 11. SCREEN SIZES */
+  @media (min-width: 640px) {
+    .roles { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 768px) {
+    .cases { grid-template-columns: repeat(3, 1fr); }
+    .welcome-card { flex-direction: row; align-items: center; }
+  }
+  @media (min-width: 1024px) {
+    .landing { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 639px) {
+    .hero-title { font-size: 32px; line-height: 38px; letter-spacing: -0.5px; }
+    .top-bar-content { padding: 0 16px; gap: 8px; }
+    .top-bar .button { padding: 8px 12px; }
+    .top-bar-actions .button-outline { display: none; } /* "Sign in" is also just below the text */
+    .landing,
+    .dashboard { padding: 32px 16px; }
+    .auth-page { padding: 32px 16px; }
+    .auth-card,
+    .welcome-card { padding: 24px; }
+    .account { gap: 8px; }
+    .account .badge,
+    .account-name { display: none; }
+  }
 }
