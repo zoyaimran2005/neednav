@@ -151,7 +151,9 @@
   .field label { font-weight: 500; letter-spacing: 0.1px; }
   .field-heading .text-link { font-size: 12px; }
   .field-box { position: relative; display: flex; align-items: center; }
-  .field input {
+  .field input,
+  .field select,
+  .field textarea {
     width: 100%;
     padding: 10px 14px;
     border: 1px solid var(--color-line);
@@ -160,8 +162,10 @@
     transition: border-color 120ms ease-out;
   }
   .field input::placeholder { color: var(--color-muted); }
-  .field input:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 2px rgb(17 85 64 / 20%); }
-  .field input[aria-invalid="true"] { border-color: var(--color-error); }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 2px rgb(17 85 64 / 20%); }
+  .field [aria-invalid="true"] { border-color: var(--color-error); }
   .field input[aria-invalid="true"]:focus { box-shadow: 0 0 0 2px rgb(186 26 26 / 20%); }
   .field input.has-left-icon { padding-left: 40px; }
   .field input.has-right-button { padding-right: 40px; }
@@ -224,18 +228,39 @@
   .progress { width: 100%; height: 8px; border-radius: 999px; background: var(--color-primary-soft); overflow: hidden; }
   .progress-fill { height: 100%; border-radius: 999px; background: var(--case-color); }
 
+  .menu { display: flex; flex-wrap: wrap; gap: 8px 24px; max-width: 1152px; margin: 0 auto; padding: 0 32px 12px; }
+  .narrow { width: 100%; max-width: 640px; margin: 0 auto; }
+  .page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .button-red { background: var(--color-error); color: white; }
+  .button-red:hover { background: var(--color-error-ink); }
+  .badge-red { background: var(--color-error-soft); color: var(--color-error-ink); }
+  .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  .action { display: flex; flex-direction: column; gap: 8px; }
+  .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--color-error); border-radius: 8px; }
+  .filters { display: grid; align-items: end; gap: 12px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stats .card { gap: 4px; padding: 20px; }
+  .stat-number { font: 700 24px/32px var(--font-heading); color: var(--color-primary); overflow-wrap: anywhere; }
+  .rows { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--color-line); }
+  .empty { padding: 32px; text-align: center; color: var(--color-muted); }
+  .long-text { white-space: pre-line; overflow-wrap: anywhere; }
+
   /* 11. SCREEN SIZES */
   @media (min-width: 640px) {
     .roles { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 768px) {
     .cases { grid-template-columns: repeat(3, 1fr); }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .filters { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
     .welcome-card { flex-direction: row; align-items: center; }
   }
   @media (min-width: 1024px) {
     .landing { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 639px) {
+    .menu { padding: 0 16px 12px; }
     .hero-title { font-size: 32px; line-height: 38px; letter-spacing: -0.5px; }
     .top-bar-content { padding: 0 16px; gap: 8px; }
     .top-bar .button { padding: 8px 12px; }

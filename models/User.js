@@ -1,4 +1,7 @@
-import { Schema, model, models } from "mongoose";
+import mongoose from "mongoose";
+import { ROLES } from "../lib/options.mjs";
+
+const { Schema, model, models } = mongoose;
 
 const UserSchema = new Schema(
   {
@@ -8,6 +11,10 @@ const UserSchema = new Schema(
     emailVerified: { type: Date, default: null },
     provider: { type: String, enum: ["credentials", "google"], default: "credentials" },
     image: { type: String },
+    role: { type: String, enum: ROLES, default: "donor" },
+    phone: { type: String, default: "" },
+    city: { type: String, default: "" },
+    bio: { type: String, default: "" },
     verifyToken: { type: String },
     verifyTokenExpiry: { type: Date },
     resetToken: { type: String },

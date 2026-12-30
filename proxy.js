@@ -3,16 +3,21 @@ import { auth } from "@/auth";
 
 // Runs before the pages listed in "matcher" below
 export default auth((req) => {
-  const onDashboard = req.nextUrl.pathname.startsWith("/dashboard");
+  const onAuthPage = ["/signin", "/signup"].includes(req.nextUrl.pathname);
 
-  // Signed out: the dashboard is off limits
-  if (onDashboard && !req.auth) {
+  // Signed out: private pages are off limits
+  if (!onAuthPage && !req.auth) {
     return NextResponse.redirect(new URL("/signin", req.nextUrl));
   }
   // Already signed in: no need for the sign-in or sign-up page
-  if (!onDashboard && req.auth) {
+  if (onAuthPage && req.auth) {
     return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
   }
 });
 
-export const config = { matcher: ["/dashboard/:path*", "/signin", "/signup"] };
+export const config = { 
+  matcher: [
+    "/dashboard/:path*", "/profile/:path*", "/cases/:path*", "/donations/:path*", "/volunteers/:path*",
+    "/signin", "/signup",
+  ],
+ };
