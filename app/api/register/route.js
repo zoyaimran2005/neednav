@@ -4,11 +4,13 @@ import crypto from "crypto";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { sendMail } from "@/lib/mail";
+import { SIGNUP_ROLES } from "@/lib/options.mjs";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name is too short"),
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
+  role: z.enum(SIGNUP_ROLES, "Choose a role"), // "admin" is refused
 });
 
 export async function POST(req) {
@@ -16,7 +18,7 @@ export async function POST(req) {
   if (!parsed.success) {
     return Response.json({ error: parsed.error.issues[0].message }, { status: 400 });
   }
-  const { name, email, password } = parsed.data;
+  const { name, email, password, role } = parsed.data;
 
   await connectDB();
   if (await User.findOne({ email })) {
@@ -27,6 +29,7 @@ export async function POST(req) {
   await User.create({
     name,
     email,
+    role,
     passwordHash: await bcrypt.hash(password, 12),
     provider: "credentials",
     verifyToken,

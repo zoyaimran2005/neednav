@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "./components/Logo";
 
-// The roles are only text for now. Accounts don't have a role yet.
+// People pick one of the first three when they sign up
 const roles = [
   { name: "Recipient", description: "Apply for aid and track your case.", link: "/signup" },
   { name: "Donor", description: "Browse verified cases and give.", link: "/signup", highlighted: true },

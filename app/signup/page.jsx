@@ -47,6 +47,14 @@ export default function SignUpPage() {
       <form className="form" onSubmit={handleSubmit}>
         <TextField label="Full name" name="name" type="text" placeholder="Enter your full name" autoComplete="name" required />
         <TextField label="Email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+        <div className="field">
+          <label htmlFor="role">I want to join as a</label>
+          <select id="role" name="role" defaultValue="donor">
+            <option value="donor">Donor</option>
+            <option value="recipient">Recipient</option>
+            <option value="volunteer">Volunteer</option>
+          </select>
+        </div>
         <TextField label="Password" name="password" type="password" placeholder="At least 8 characters" autoComplete="new-password" minLength={8} required />
         <TextField
           label="Confirm password"
