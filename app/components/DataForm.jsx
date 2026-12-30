@@ -38,13 +38,16 @@ export default function DataForm({ action, fields, submitLabel }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     setResult({});
     startSaving(async () => {
       try {
         const answer = await action(formData);
-        if (answer.goTo) router.push(answer.goTo);
-        else setResult(answer);
+        if (answer.goTo) {
+          form.reset(); // so the form is empty if the person comes back to it
+          router.push(answer.goTo);
+        } else setResult(answer);
       } catch {
         setResult({ error: "Something went wrong. Check your connection and try again." });
       }

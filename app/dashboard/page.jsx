@@ -1,125 +1,89 @@
-import { Suspense } from "react";
-import { io } from "next/cache";
-import Image from "next/image";
-import { redirect } from "next/navigation";
-import { auth, signOut } from "@/auth";
+import Link from "next/link";
+import ActionButton from "../components/ActionButton";
+import CaseCard from "../components/CaseCard";
 import Icon from "../components/Icon";
-import Logo from "../components/Logo";
+import Shell from "../components/Shell";
+import { requireUser } from "@/lib/session";
+import { listCases, visibleCases } from "@/lib/cases";
+import { getStats } from "@/lib/dashboard";
+import { markAllRead } from "@/lib/actions/notifications";
+import Notification from "@/models/Notification";
 
-// PLACEHOLDER DATA: made-up examples from the design, until roles and real cases are built
-const sampleRole = "Donor";
-const sampleCases = [
-  { title: "Heart surgery for a father of three", type: "Medical", giving: "Zakat eligible", city: "Lahore", raised: 42000, goal: 120000, color: "var(--color-primary)" },
-  { title: "Overdue electricity bill", type: "Utility", giving: "Sadaqah", city: "Karachi", raised: 14000, goal: 20000, color: "var(--color-tertiary)" },
-  { title: "Monthly food & groceries", type: "Food", giving: "Zakat eligible", city: "Multan", raised: 6000, goal: 30000, color: "var(--color-secondary)" },
-];
+// What each role sees first
+const welcome = {
+  admin: { text: "Check new cases, record donations and match volunteers.", link: "/cases?status=pending", button: "Check pending cases" },
+  recipient: { text: "Submit a case and follow it from checking to pledges.", link: "/cases/new", button: "Submit a case" },
+  volunteer: { text: "Offer your time and skills to people who need them.", link: "/volunteers/new", button: "Add an offer" },
+  donor: { text: "Every case is checked before it reaches you. Browse verified Zakat and Sadaqah cases.", link: "/cases", button: "Browse verified cases" },
+};
 
-async function signOutAction() {
-  "use server";
-  await signOut({ redirectTo: "/signin" });
-}
+const caseHeadings = { admin: "Cases to check", recipient: "Your latest cases" };
 
-// "Zoya Imran" becomes "ZI"
-function getInitials(name) {
-  return name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
-}
-
-// Logo on the left; role, photo, name and sign out on the right
-function TopBar({ name, image }) {
-  return (
-    <header className="top-bar">
-      <div className="top-bar-content">
-        <Logo />
-        <div className="account">
-          <span className="badge badge-amber"><span className="badge-dot" /> {sampleRole}</span>
-          <div className="account-person">
-            {image ? (
-              <Image src={image} alt="" width={36} height={36} unoptimized className="avatar" />
-            ) : (
-              <span className="avatar" aria-hidden="true">{getInitials(name)}</span>
-            )}
-            <span className="account-name">{name}</span>
-          </div>
-          <form action={signOutAction}>
-            <button className="button button-outline"><Icon name="sign-out" /> Sign out</button>
-          </form>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function WelcomeCard({ name, email }) {
+function WelcomeCard({ user }) {
+  const { text, link, button } = welcome[user.role];
   return (
     <section className="card welcome-card">
       <div className="welcome-text">
         <p className="badge"><Icon name="check" /> Verified Account</p>
-        <h1 className="welcome-title">Welcome to NeedNavigator, {name.split(" ")[0]}</h1>
-        <p className="large-text">
-          Every case is checked before it reaches you. Browse verified Zakat and Sadaqah cases or
-          offer your time as a volunteer.
-        </p>
-        <p className="muted">Signed in as {email}</p>
+        <h1 className="welcome-title">Welcome to NeedNavigator, {user.name.split(" ")[0]}</h1>
+        <p className="large-text">{text}</p>
+        <p className="muted">Signed in as {user.email}</p>
       </div>
-      <a href="#cases" className="button button-green button-wide md:w-auto">
-        Browse verified cases <Icon name="arrow-right" />
-      </a>
+      <Link href={link} className="button button-green button-wide md:w-auto">{button} <Icon name="arrow-right" /></Link>
     </section>
   );
 }
 
-function CaseCard({ item }) {
-  const percentRaised = Math.round((item.raised / item.goal) * 100);
-  return (
-    <article className="card case-card" style={{ "--case-color": item.color }}>
-      <div className="case-details">
-        <p className="case-badges">
-          <span className="badge">{item.type}</span>
-          <span className="badge badge-soft-amber">{item.giving}</span>
-        </p>
-        <h2 className="card-title">{item.title}</h2>
-        <p className="muted">{item.city} · Verified</p>
-        <div className="progress" role="progressbar" aria-label="Amount raised" aria-valuenow={percentRaised} aria-valuemin={0} aria-valuemax={100}>
-          <div className="progress-fill" style={{ width: `${percentRaised}%` }} />
-        </div>
-        <p>
-          <strong>PKR {item.raised.toLocaleString("en")}</strong>{" "}
-          <span className="muted">raised of {item.goal.toLocaleString("en")}</span>
-        </p>
-      </div>
-      {/* Turn this into a link once the case page exists */}
-      <button type="button" className="button button-green" title="Coming soon" disabled>View case</button>
-    </article>
-  );
-}
-
-// Reads who is signed in, so it sits inside <Suspense> below
 async function DashboardContent() {
-  await io(); // tells Next.js to run this on every visit, not ahead of time
-  const session = await auth();
-  if (!session?.user) redirect("/signin");
-  const { email, image } = session.user;
-  const name = session.user.name || email;
+  const user = await requireUser();
+  const caseFilter = user.role === "admin" ? { status: "pending" } : visibleCases(user);
+  const [stats, cases, notifications] = await Promise.all([
+    getStats(user),
+    listCases(caseFilter, 3),
+    Notification.find({ user: user.id }).sort({ createdAt: -1 }).limit(5).lean(),
+  ]);
 
   return (
     <>
-      <TopBar name={name} image={image} />
-      <main className="dashboard">
-        <WelcomeCard name={name} email={email} />
-        <section id="cases" className="cases" aria-label="Featured verified cases">
-          {sampleCases.map((item) => <CaseCard key={item.title} item={item} />)}
-        </section>
-      </main>
+      <WelcomeCard user={user} />
+
+      <section className="stats" aria-label="Your numbers">
+        {stats.map(([label, value]) => (
+          <div key={label} className="card">
+            <p className="stat-number">{value}</p>
+            <p className="muted">{label}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="card">
+        <div className="page-heading">
+          <h2 className="card-title">Notifications</h2>
+          {notifications.some((item) => !item.read) && <ActionButton action={markAllRead} label="Mark all as read" />}
+        </div>
+        {notifications.length === 0 && <p className="muted">Nothing new yet.</p>}
+        <div className="rows">
+          {notifications.map((item) => (
+            <p key={item._id.toString()} className="row">
+              <Link href={item.link} className="text-link">{item.text}</Link>
+              <span className="muted">{!item.read && "New · "}{item.createdAt.toLocaleDateString("en-GB")}</span>
+            </p>
+          ))}
+        </div>
+      </section>
+
+      <div className="page-heading">
+        <h2 className="page-title">{caseHeadings[user.role] ?? "Latest verified cases"}</h2>
+        <Link href="/cases" className="text-link">See all</Link>
+      </div>
+      {cases.length === 0 && <p className="card empty">No cases here yet.</p>}
+      <section className="cases" aria-label="Latest cases">
+        {cases.map((item) => <CaseCard key={item.id} item={item} />)}
+      </section>
     </>
   );
 }
 
-export default function DashboardPage() {
-  return (
-    <div className="page">
-      <Suspense fallback={<p className="dashboard">Loading...</p>}>
-        <DashboardContent />
-      </Suspense>
-    </div>
-  );
+export default function DashboardPage({ searchParams }) {
+  return <Shell searchParams={searchParams}><DashboardContent /></Shell>;
 }

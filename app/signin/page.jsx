@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import AuthPage from "../components/AuthPage";
 import GoogleButton from "../components/GoogleButton";
@@ -25,7 +25,6 @@ function MessageFromLink() {
 }
 
 export default function SignInPage() {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -43,7 +42,9 @@ export default function SignInPage() {
     setLoading(false);
     if (res?.code === "not_verified") setError("Please verify your email first. Check your inbox.");
     else if (res?.error) setError("Wrong email or password");
-    else router.push("/dashboard");
+    // A full page load, so nothing from a previous account stays on screen
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    else window.location.assign("/dashboard");
   }
 
   return (
