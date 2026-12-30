@@ -11,6 +11,7 @@ import Message from "./Message";
 // Menu links. "roles" lists who can see each one.
 const links = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/cases", label: "Cases" },
   { href: "/profile", label: "Profile" },
 ];
 
