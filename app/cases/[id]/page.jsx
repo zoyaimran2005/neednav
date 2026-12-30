@@ -9,6 +9,8 @@ import { CaseProgress } from "../../components/CaseCard";
 import { requireUser } from "@/lib/session";
 import { canEditCase, findCase } from "@/lib/cases";
 import { deleteCase, reviewCase } from "@/lib/actions/cases";
+import { createDonation } from "@/lib/actions/donations";
+import { donationFields } from "../../donations/fields";
 
 async function CaseDetails({ params }) {
   const user = await requireUser();
@@ -37,6 +39,17 @@ async function CaseDetails({ params }) {
           </div>
         )}
       </article>
+
+      {user.role === "donor" && item.raised < item.goal && (
+        <section className="card">
+          <header>
+            <h2 className="card-title">Pledge to this case</h2>
+            <p className="muted">PKR {(item.goal - item.raised).toLocaleString("en")} is still needed. No payment is taken in the app.</p>
+          </header>
+          <DataForm action={createDonation.bind(null, id)} fields={donationFields()} submitLabel="Pledge" />
+        </section>
+      )}
+      {user.role === "donor" && item.raised >= item.goal && <Message type="success">This case is fully pledged. Thank you!</Message>}
 
       {user.role === "admin" && (
         <section className="card">

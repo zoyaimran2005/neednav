@@ -12,6 +12,7 @@ import Message from "./Message";
 const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/cases", label: "Cases" },
+  { href: "/donations", label: "Donations", roles: ["donor", "admin"] },
   { href: "/profile", label: "Profile" },
 ];
 
