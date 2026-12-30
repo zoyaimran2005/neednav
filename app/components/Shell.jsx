@@ -13,6 +13,7 @@ const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/cases", label: "Cases" },
   { href: "/donations", label: "Donations", roles: ["donor", "admin"] },
+  { href: "/volunteers", label: "Volunteers", roles: ["volunteer", "recipient", "admin"] },
   { href: "/profile", label: "Profile" },
 ];
 
